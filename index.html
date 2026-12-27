@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لعبة سعيد 🎮</title>
+<style>
+:root{--bg:#10111b;--card:#1b1d2b;--muted:#a9abc0;--pink:#ff4f91;--purple:#8265ff;--line:#34364b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#292044 0,#10111b 48%);color:#fff;font-family:system-ui,Tahoma,Arial,sans-serif;min-height:100vh}
+main{width:min(720px,100%);margin:auto;padding:22px 16px 48px}.brand{text-align:center;padding:20px 0}.logo{font-size:54px}.brand h1{font-size:36px;margin:3px 0}.brand p,.muted,.small{color:var(--muted)}
+.card{background:rgba(27,29,43,.97);border:1px solid var(--line);border-radius:22px;padding:20px;margin:14px 0;box-shadow:0 14px 40px #0004}
+h2{margin-top:0}.field{display:block;width:100%;padding:15px;border-radius:13px;border:1px solid var(--line);background:#111321;color:#fff;font-size:16px;margin:10px 0;font-family:inherit}
+button{border:0;border-radius:13px;padding:14px 18px;font-size:16px;font-weight:800;cursor:pointer;color:white;background:linear-gradient(100deg,var(--pink),var(--purple));width:100%;margin:7px 0;font-family:inherit}
+button.secondary{background:#303249;border:1px solid #4a4d68}button:disabled{opacity:.45;cursor:not-allowed}
+.hidden{display:none!important}.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}.pill{display:inline-block;background:#303249;border-radius:30px;padding:7px 12px;color:#ddd;font-size:13px}
+.question{font-size:25px;line-height:1.5;font-weight:900;text-align:center;margin:22px 0}.player,.answer{padding:12px;background:#111321;border-radius:12px;margin:8px 0;border:1px solid var(--line)}
+.player{display:flex;justify-content:space-between;gap:10px}.answer b{color:#ff8ab5}.notice{padding:12px;border-radius:12px;background:#29233e;color:#e8dcff;margin:10px 0}.small{font-size:13px}
+@media(max-width:480px){.brand h1{font-size:30px}.card{padding:16px}.question{font-size:22px}.row{flex-direction:column;align-items:stretch;gap:0}}
+</style>
+</head>
+<body><main>
+<header class="brand"><div class="logo">🎮</div><h1>لعبة سعيد</h1><p>لمّة الصحاب.. أسئلة وضحك وإجابات سرية 😂</p></header>
+<section id="home" class="card">
+<h2>جاهز تلعب؟ 🔥</h2><label class="small" for="name">اكتب اسمك</label><input id="name" class="field" maxlength="20" placeholder="اسمك هنا">
+<button id="createBtn">اعمل غرفة جديدة</button>
+<div class="notice">معاك كود غرفة من صاحبك؟ ادخل بيه هنا.</div>
+<input id="roomCode" class="field" maxlength="6" placeholder="كود الغرفة" style="text-transform:uppercase">
+<button id="joinBtn" class="secondary">ادخل الغرفة</button><p id="homeMsg" class="small"></p>
+</section>
+<section id="lobby" class="card hidden">
+<div class="row"><span class="pill" id="roomLabel">الغرفة</span><span class="pill" id="roleLabel">لاعب</span></div>
+<h2>أهلاً يا <span id="welcomeName"></span> 👋</h2><p>ابعت كود الغرفة لأصحابك:</p>
+<div class="row"><input id="shareCode" class="field" readonly><button id="copyBtn" style="max-width:120px">نسخ الكود</button></div>
+<h3>اللاعبين الموجودين</h3><div id="playersList"></div>
+<div id="hostControls" class="hidden"><button id="startBtn">ابدأ اللعبة 🚀</button></div>
+<p id="lobbyMsg" class="small">مستنيين صاحب الغرفة يبدأ…</p>
+</section>
+<section id="game" class="card hidden">
+<div class="row"><span class="pill" id="progress"></span><span class="pill" id="gameRoom"></span></div>
+<div class="question" id="questionText"></div>
+<textarea id="answerText" class="field" rows="3" maxlength="250" placeholder="اكتب إجابتك هنا…"></textarea>
+<button id="sendBtn">إرسال الإجابة</button><p id="answerStatus" class="small"></p>
+<div id="hostGameControls" class="hidden"><div class="notice">الإجابات مش هتظهر للاعبين غير لما تكشفها. إنت تقدر تشوفها عندك.</div>
+<button id="revealBtn">اكشف الإجابات 👀</button><div id="answersList"></div>
+<button id="nextBtn" class="secondary">السؤال اللي بعده</button></div>
+<div id="playerWaiting" class="notice hidden">إجابتك اتسجلت! استنى صاحب الغرفة.</div>
+<div id="revealedArea" class="hidden"><h3>الإجابات اتكشفت 😂</h3><div id="publicAnswers"></div></div>
+</section><p class="small" style="text-align:center">مصنوع بضحكة ❤️</p>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// بعد إنشاء مشروع Firebase، ضع إعداداتك هنا بدل القيم التجريبية.
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT_ID.appspot.com",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+const questions = [
+ "مين أكتر واحد في الشلة ممكن يضيع وهو فاتح Google Maps؟ 😂",
+ "مين لو بقى مشهور هيتكبر علينا أول واحد؟",
+ "مين أكتر واحد بيقول أنا جاي وهو لسه في البيت؟",
+ "مين أكتر واحد ممكن يضحك في وقت غلط؟",
+ "احكي موقف محرج عمرك ما نسيته!",
+ "مين في الشلة لو دخل مطبخ ممكن يولّع الدنيا؟",
+ "مين أكتر واحد بيعمل نفسه فاهم وهو مش فاهم حاجة؟",
+ "لو هتسافر مع واحد بس من الشلة، هتختار مين وليه؟",
+ "مين أكتر واحد ممكن ينام في أي مكان؟",
+ "قول لقب مضحك ينفع لواحد في الشلة من غير ما تزعلوه 😂",
+ "مين أكتر واحد بياخد وقت طويل عشان يرد على الرسائل؟",
+ "إيه أغرب كذبة قلتها واتقفشت فيها؟"
+];
+const $=id=>document.getElementById(id), show=id=>$(id).classList.remove("hidden"), hide=id=>$(id).classList.add("hidden");
+let db,auth,user,roomId,playerName,isHost=false,roomData,unsubs=[],myAnswer="";
+function msg(id,t){$(id).textContent=t}
+function clean(){unsubs.forEach(f=>f());unsubs=[]}
+function code(){return Math.random().toString(36).slice(2,8).toUpperCase()}
+function setScreen(s){["home","lobby","game"].forEach(x=>hide(x));show(s)}
+function fail(e){console.error(e);alert("حصلت مشكلة: "+(e.message||e))}
+async function init(){
+ if(firebaseConfig.apiKey.startsWith("YOUR_")){msg("homeMsg","لازم نربط Firebase الأول. افتح ملف README واتبع الخطوات.");return}
+ const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
+ try{const cred=await signInAnonymously(auth);user=cred.user;}catch(e){fail(e)}
+}
+async function createRoom(){
+ playerName=$("name").value.trim();if(!playerName)return msg("homeMsg","اكتب اسمك الأول.");
+ if(!user)return msg("homeMsg","استنى لحظة وحاول تاني.");
+ roomId=code();isHost=true;
+ try{
+  await setDoc(doc(db,"rooms",roomId),{hostUid:user.uid,hostName:playerName,status:"lobby",questionIndex:0,revealed:false,createdAt:serverTimestamp()});
+  await setDoc(doc(db,"rooms",roomId,"players",user.uid),{name:playerName,joinedAt:serverTimestamp()});
+  enterRoom();
+ }catch(e){fail(e)}
+}
+async function joinRoom(){
+ playerName=$("name").value.trim();roomId=$("roomCode").value.trim().toUpperCase();
+ if(!playerName)return msg("homeMsg","اكتب اسمك الأول.");if(roomId.length!==6)return msg("homeMsg","اكتب كود الغرفة المكوّن من 6 حروف.");
+ if(!user)return msg("homeMsg","استنى لحظة وحاول تاني.");
+ try{
+  const ref=doc(db,"rooms",roomId),snap=await getDoc(ref);if(!snap.exists())return msg("homeMsg","الكود مش صحيح أو الغرفة مش موجودة.");
+  const data=snap.data();if(data.status==="finished")return msg("homeMsg","اللعبة خلصت.");
+  isHost=data.hostUid===user.uid;
+  await setDoc(doc(db,"rooms",roomId,"players",user.uid),{name:playerName,joinedAt:serverTimestamp()},{merge:true});
+  enterRoom();
+ }catch(e){fail(e)}
+}
+function enterRoom(){
+ setScreen("lobby");$("welcomeName").textContent=playerName;$("roomLabel").textContent="كود: "+roomId;$("shareCode").value=roomId;$("roleLabel").textContent=isHost?"صاحب الغرفة":"لاعب";
+ if(isHost)show("hostControls");else hide("hostControls");
+ const roomRef=doc(db,"rooms",roomId);
+ unsubs.push(onSnapshot(roomRef,s=>{if(!s.exists())return;roomData=s.data();if(roomData.status==="playing")renderGame();else if(roomData.status==="lobby")setScreen("lobby");else if(roomData.status==="finished"){setScreen("game");$("questionText").textContent="اللعبة خلصت! شكراً يا أبطال ❤️";hide("hostGameControls");hide("answerText");hide("sendBtn");}}));
+ unsubs.push(onSnapshot(collection(db,"rooms",roomId,"players"),s=>{$("playersList").innerHTML="";s.forEach(p=>{const d=document.createElement("div");d.className="player";d.textContent=d.textContent=p.data().name;$("playersList").appendChild(d)});}));
+}
+async function startGame(){await updateDoc(doc(db,"rooms",roomId),{status:"playing",questionIndex:0,revealed:false});}
+function renderGame(){
+ setScreen("game");const i=roomData.questionIndex||0;
+ $("progress").textContent=`السؤال ${i+1} من ${questions.length}`;$("gameRoom").textContent="غرفة "+roomId;$("questionText").textContent=questions[i]||"خلصت الأسئلة!";
+ $("answerText").value="";myAnswer="";msg("answerStatus","");show("answerText");show("sendBtn");
+ if(isHost){show("hostGameControls");hide("playerWaiting");}else{hide("hostGameControls");show("playerWaiting");}
+ if(roomData.revealed){show("revealedArea");showPublicAnswers();}else hide("revealedArea");
+ watchAnswers();
+}
+function watchAnswers(){
+ const ref=collection(db,"rooms",roomId,"answers");
+ unsubs.push(onSnapshot(ref,s=>{
+  if(isHost){$("answersList").innerHTML="";s.forEach(a=>{const d=a.data();const el=document.createElement("div");el.className="answer";const b=document.createElement("b");b.textContent=d.name+" : ";el.append(b,document.createTextNode(d.text));$("answersList").appendChild(el)});}
+  if(roomData?.revealed)showPublicAnswers();
+ }));
+}
+async function submitAnswer(){
+ const text=$("answerText").value.trim();if(!text)return msg("answerStatus","اكتب إجابتك الأول.");
+ const i=roomData.questionIndex||0;
+ try{await setDoc(doc(db,"rooms",roomId,"answers",user.uid),{name:playerName,text,questionIndex:i,createdAt:serverTimestamp()});myAnswer=text;msg("answerStatus","إجابتك اتبعتت ❤️");$("sendBtn").disabled=true;$("answerText").disabled=true;show("playerWaiting");}catch(e){fail(e)}
+}
+async function reveal(){
+ const snap=await getDocs(collection(db,"rooms",roomId,"answers"));
+ const publicAnswers=snap.docs.map(a=>a.data()).filter(d=>d.questionIndex===(roomData.questionIndex||0)).map(d=>({name:d.name,text:d.text}));
+ await updateDoc(doc(db,"rooms",roomId),{revealed:true,publicAnswers});
+}
+function showPublicAnswers(){
+ $("publicAnswers").innerHTML="";
+ (roomData.publicAnswers||[]).forEach(d=>{const el=document.createElement("div");el.className="answer";const b=document.createElement("b");b.textContent=d.name+" : ";el.append(b,document.createTextNode(d.text));$("publicAnswers").appendChild(el)});
+}
+async function next(){
+ const n=(roomData.questionIndex||0)+1;
+ if(n>=questions.length){await updateDoc(doc(db,"rooms",roomId),{status:"finished"});return;}
+ const snap=await getDocs(collection(db,"rooms",roomId,"answers"));
+ // إجابات كل سؤال محفوظة باسم اللاعب؛ نمسحها بعد انتهاء الجولة الحالية قبل السؤال التالي.
+ const {deleteDoc}=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+ for(const a of snap.docs)await deleteDoc(a.ref);
+ $("sendBtn").disabled=false;$("answerText").disabled=false;
+ await updateDoc(doc(db,"rooms",roomId),{questionIndex:n,revealed:false});
+}
+$("createBtn").onclick=createRoom;$("joinBtn").onclick=joinRoom;$("startBtn").onclick=startGame;$("sendBtn").onclick=submitAnswer;$("revealBtn").onclick=reveal;$("nextBtn").onclick=next;
+$("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(roomId);$("copyBtn").textContent="اتنسخ ✓"}catch{ $("shareCode").select();document.execCommand("copy");$("copyBtn").textContent="اتنسخ ✓"}};
+init();
+</script></body></html>
