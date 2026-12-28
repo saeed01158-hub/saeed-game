@@ -6,160 +6,199 @@
   <title>لعبة سعيد 🎮</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --muted: #94a3b8;
+      --bg: #0b1020;
+      --card: #131b33;
+      --card2: #0b1020;
       --text: #f8fafc;
+      --muted: #94a3b8;
       --accent: #22c55e;
       --accent2: #38bdf8;
       --danger: #f97316;
-      --border: #334155;
+      --border: #263358;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: Tahoma, Arial, sans-serif;
-      background: var(--bg);
+      background: radial-gradient(circle at top, #172244, var(--bg));
       color: var(--text);
-      padding: 20px;
+      min-height: 100vh;
+      padding: 16px;
     }
     main {
-      max-width: 680px;
-      margin: auto;
+      max-width: 660px;
+      margin: 0 auto;
       background: var(--card);
-      padding: 20px;
-      border-radius: 16px;
       border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
     }
-    h1, h2, h3, h4 { margin-top: 0; }
-    .small { color: var(--muted); font-size: 14px; }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .pill {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+    }
+    .pill.ok {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(34, 197, 94, 0.35);
+      color: #bbf7d0;
+    }
+    .pill.err {
+      background: rgba(249, 115, 22, 0.18);
+      border-color: rgba(249, 115, 22, 0.45);
+      color: #fed7aa;
+    }
+    h1, h2, h3, h4 { margin: 0 0 8px; }
+    .muted { color: var(--muted); font-size: 14px; }
+    .box {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+    }
     .field {
       width: 100%;
       padding: 12px;
       margin-top: 8px;
-      border-radius: 10px;
+      border-radius: 11px;
       border: 1px solid var(--border);
-      background: #0f172a;
+      background: #070b16;
       color: var(--text);
       font-size: 16px;
     }
     button {
       width: 100%;
-      padding: 12px;
+      padding: 12px 14px;
       margin-top: 10px;
       border: 0;
       border-radius: 12px;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: bold;
       cursor: pointer;
       background: var(--accent);
       color: #052e16;
     }
-    button.secondary { background: var(--accent2); color: #082f49; }
-    button.danger { background: var(--danger); color: #fff; }
-    button.ghost { background: #334155; color: var(--text); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button.blue { background: var(--accent2); color: #082f49; }
+    button.orange { background: var(--danger); color: #fff; }
+    button.gray { background: #263358; color: var(--text); }
     .row { display: flex; gap: 10px; flex-wrap: wrap; }
-    .row > button { flex: 1; min-width: 140px; }
-    .card {
-      background: #0f172a;
-      padding: 14px;
-      border-radius: 12px;
-      margin-top: 12px;
-      border: 1px solid var(--border);
-    }
-    .notice {
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 10px 12px;
-      border-radius: 10px;
-      margin-top: 12px;
-      font-size: 14px;
-    }
-    .error { color: #fca5a5; margin-top: 8px; font-size: 14px; }
-    .ok { color: #86efac; margin-top: 8px; font-size: 14px; }
+    .row > button { flex: 1; min-width: 130px; }
     .hidden { display: none !important; }
+    .msg-err { color: #fca5a5; font-size: 14px; margin-top: 8px; min-height: 18px; }
+    .msg-ok { color: #86efac; font-size: 14px; margin-top: 8px; min-height: 18px; }
     .player {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 8px 10px;
-      background: #1e293b;
-      border-radius: 8px;
-      margin-top: 6px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--card);
+      margin-top: 7px;
+      border: 1px solid var(--border);
     }
-    .badge {
-      background: #334155;
-      padding: 3px 8px;
-      border-radius: 999px;
+    .tag {
       font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #263358;
+    }
+    .code-big {
+      font-size: 24px;
+      letter-spacing: 3px;
+      font-weight: bold;
+      color: #7dd3fc;
     }
   </style>
 </head>
 <body>
   <main>
-    <header>
-      <h1>لعبة سعيد 🎮</h1>
-      <p class="small">لمّة الصحاب.. أسئلة وضحك وإجابات سرية 😂</p>
-    </header>
+    <div class="top">
+      <div>
+        <h1>لعبة سعيد 🎮</h1>
+        <div class="muted">أسئلة وضحك وإجابات سرية</div>
+      </div>
+      <span id="connPill" class="pill">جاري الاتصال...</span>
+    </div>
 
-    <!-- شاشة البداية -->
-    <section id="home" class="card">
-      <h2>جاهز تلعب؟ 🔥</h2>
-      <label class="small" for="playerName">اكتب اسمك</label>
-      <input id="playerName" class="field" placeholder="مثال: سعيد" maxlength="30" />
+    <!-- البداية -->
+    <section id="homeView" class="box">
+      <h2>ابدأ اللعب</h2>
+      <label class="muted" for="nameInput">اسمك</label>
+      <input id="nameInput" class="field" placeholder="مثال: سعيد" maxlength="30" />
 
-      <button id="createBtn">اعمل غرفة جديدة</button>
+      <button id="createRoomBtn">اعمل غرفة جديدة</button>
 
-      <div class="notice">معاك كود غرفة من صاحبك؟ ادخل بيه هنا.</div>
-      <input id="roomCodeInput" class="field" placeholder="كود الغرفة (مثال: ABCD)" maxlength="12" />
-      <button id="joinBtn" class="secondary">ادخل الغرفة</button>
+      <div class="box">
+        <div class="muted">أو ادخل غرفة موجودة بالكود:</div>
+        <input id="joinCodeInput" class="field" placeholder="كود الغرفة (مثال: ABCD)" maxlength="10" />
+        <button id="joinRoomBtn" class="blue">ادخل الغرفة</button>
+      </div>
 
-      <p id="homeMsg" class="error"></p>
+      <div id="homeErr" class="msg-err"></div>
     </section>
 
-    <!-- شاشة الغرفة -->
-    <section id="room" class="card hidden">
-      <div class="row" style="align-items:center; justify-content:space-between;">
-        <div>
-          <h2 style="margin-bottom:4px;">الغرفة: <span id="roomCodeLabel">----</span></h2>
-          <div class="small">الحالة: <strong id="statusLabel">انتظار</strong></div>
+    <!-- الغرفة -->
+    <section id="roomView" class="hidden">
+      <div class="box">
+        <div class="top" style="margin-bottom:4px;">
+          <div>
+            <div class="muted">كود الغرفة</div>
+            <div class="code-big" id="roomCodeText">----</div>
+          </div>
+          <div class="row" style="width:auto; margin:0;">
+            <button id="copyCodeBtn" class="gray" style="width:auto; margin:0;">نسخ الكود</button>
+            <button id="leaveBtn" class="orange" style="width:auto; margin:0;">خروج</button>
+          </div>
         </div>
-        <button id="leaveBtn" class="ghost" style="width:auto; padding:10px 16px;">خروج</button>
+        <div class="muted">حالة الإجابات: <strong id="revealStateText">مخفية</strong></div>
+        <div id="copyMsg" class="msg-ok"></div>
       </div>
 
-      <div class="card">
-        <h3>اللاعبون</h3>
-        <div id="playersList"></div>
-      </div>
-
-      <div id="hostControls" class="card hidden">
-        <h3>تحكم المشرف (كود المشرف: 1234)</h3>
+      <div id="hostBox" class="box hidden">
+        <h3>لوحة المشرف (PIN: 1234)</h3>
         <input id="questionInput" class="field" placeholder="اكتب السؤال هنا..." />
+        <button id="saveQBtn" class="blue">نشر السؤال</button>
         <div class="row">
-          <button id="saveQuestionBtn" class="secondary">حفظ السؤال</button>
-          <button id="revealBtn">إظهار الإجابات للكل</button>
-          <button id="hideBtn" class="danger">إخفاء الإجابات</button>
+          <button id="revealBtn">إظهار للكل</button>
+          <button id="hideBtn" class="gray">إخفاء الإجابات</button>
         </div>
-        <div id="hostPreview" class="card hidden">
-          <h4>معاينة الإجابات (حتى لو مخفية):</h4>
-          <div id="hostAnswersList"></div>
+        <div class="box">
+          <h4>معاينة المشرف (مخفية عن الباقي)</h4>
+          <div id="hostAnswers"></div>
         </div>
       </div>
 
-      <div class="card">
+      <div class="box">
         <h3>السؤال الحالي</h3>
-        <p id="questionText" class="small">لسه مفيش سؤال.</p>
+        <div id="currentQ" class="muted">لسه مفيش سؤال منشور.</div>
 
-        <div id="answerBox">
-          <input id="answerInput" class="field" placeholder="اكتب إجابتك السرية..." />
-          <button id="sendAnswerBtn">إرسال الإجابة</button>
-          <p id="answerMsg" class="ok"></p>
-        </div>
+        <input id="answerInput" class="field" placeholder="اكتب إجابتك السرية..." />
+        <button id="sendAnsBtn">إرسال الإجابة</button>
+        <div id="ansMsg" class="msg-ok"></div>
       </div>
 
-      <div id="publicAnswersSection" class="card hidden">
+      <div class="box">
+        <h3>اللاعبون</h3>
+        <div id="playersBox"></div>
+      </div>
+
+      <div id="publicBox" class="box hidden">
         <h3>الإجابات الظاهرة للجميع</h3>
-        <div id="publicAnswersList"></div>
+        <div id="publicAnswers"></div>
       </div>
     </section>
   </main>
@@ -177,50 +216,4 @@
       projectId: "saeed-game-10798",
       storageBucket: "saeed-game-10798.firebasestorage.app",
       messagingSenderId: "940885545752",
-      appId: "1:940885545752:web:dbaca1305db39c68bc046d",
-      measurementId: "G-206BWF3TX3"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-
-    const HOST_PIN = "1234";
-
-    const homeEl = document.getElementById("home");
-    const roomEl = document.getElementById("room");
-    const playerNameEl = document.getElementById("playerName");
-    const roomCodeInputEl = document.getElementById("roomCodeInput");
-    const homeMsgEl = document.getElementById("homeMsg");
-
-    const roomCodeLabelEl = document.getElementById("roomCodeLabel");
-    const statusLabelEl = document.getElementById("statusLabel");
-    const playersListEl = document.getElementById("playersList");
-    const hostControlsEl = document.getElementById("hostControls");
-    const questionInputEl = document.getElementById("questionInput");
-    const questionTextEl = document.getElementById("questionText");
-    const answerInputEl = document.getElementById("answerInput");
-    const answerMsgEl = document.getElementById("answerMsg");
-    const publicAnswersSectionEl = document.getElementById("publicAnswersSection");
-    const publicAnswersListEl = document.getElementById("publicAnswersList");
-    const hostPreviewEl = document.getElementById("hostPreview");
-    const hostAnswersListEl = document.getElementById("hostAnswersList");
-
-    let currentRoom = null;
-    let currentPlayer = null;
-    let isHost = false;
-    let isRevealed = false;
-    let latestAnswers = [];
-    let unsubs = [];
-
-    function esc(s) {
-      return String(s || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function randomCode() {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      let out = "";
-      for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.
+      appId: "1:940885545752:web:dbaca1305db39c68bc04
