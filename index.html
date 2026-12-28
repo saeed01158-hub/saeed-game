@@ -1,132 +1,377 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>لعبة سعيد</title>
-  <style>
-    body {
-      margin: 0;
-      font-family: Tahoma, Arial, sans-serif;
-      background: #0b1020;
-      color: #f8fafc;
-      padding: 16px;
-    }
-    main {
-      max-width: 640px;
-      margin: 0 auto;
-      background: #131b33;
-      border: 1px solid #263358;
-      border-radius: 16px;
-      padding: 18px;
-    }
-    .box {
-      background: #0b1020;
-      border: 1px solid #263358;
-      border-radius: 12px;
-      padding: 14px;
-      margin-top: 12px;
-    }
-    input {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 12px;
-      margin-top: 8px;
-      border-radius: 10px;
-      border: 1px solid #263358;
-      background: #070b16;
-      color: #fff;
-      font-size: 16px;
-    }
-    button {
-      width: 100%;
-      padding: 12px;
-      margin-top: 10px;
-      border: 0;
-      border-radius: 10px;
-      font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
-      background: #22c55e;
-      color: #052e16;
-    }
-    button.blue { background: #38bdf8; color: #082f49; }
-    button.gray { background: #263358; color: #fff; }
-    button.orange { background: #f97316; color: #fff; }
-    .hidden { display: none; }
-    .err { color: #fca5a5; margin-top: 8px; font-size: 14px; }
-    .ok { color: #86efac; margin-top: 8px; font-size: 14px; }
-    .item {
-      background: #131b33;
-      border: 1px solid #263358;
-      border-radius: 10px;
-      padding: 10px;
-      margin-top: 8px;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لعبة سعيد 🎄</title>
+<style>
+:root{--bg:#0b1020;--card:#131b33;--card2:#0b1020;--text:#f8fafc;--muted:#94a3b8;--accent:#22c55e;--accent2:#38bdf8;--danger:#f97316;--border:#263358}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;color:var(--text);min-height:100vh;padding:16px}
+main{max-width:660px;margin:0 auto;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.pill,.tag{font-size:12px;padding:4px 10px;border-radius:999px;background:#ffffff1f}
+.pill.ok{color:#bbf7d0}.pill.err{color:#fed7aa}
+h1,h2,h3,h4{margin:0 0 8px}
+.muted{color:var(--muted);font-size:14px}
+.box{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:14px;margin-top:12px}
+.field{width:100%;padding:12px;margin-top:8px;border-radius:11px;border:1px solid var(--border);background:#070b16;color:var(--text);font-size:16px}
+button{width:100%;padding:12px 14px;margin-top:10px;border:0;border-radius:12px;font-size:15px;font-weight:bold;cursor:pointer;background:var(--accent);color:#1f1600}
+button.blue{background:var(--accent2);color:#082f49}
+button.orange{background:var(--danger);color:#fff}
+button.gray{background:var(--border);color:var(--text)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>button{flex:1;min-width:130px}
+.hidden{display:none!important}
+.msg-err{color:#fca5a5;font-size:13px;margin-top:8px;word-break:break-word}
+.msg-ok{color:#86efac;font-size:14px;margin-top:8px}
+.player{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;background:var(--card);margin-top:7px;border:1px solid var(--border)}
+.code-big{font-size:24px;letter-spacing:3px;font-weight:bold;color:#ffd35c}
+</style>
 </head>
 <body>
-  <main>
-    <h2>لعبة سعيد</h2>
-    <div id="status" class="ok">جاري التحميل...</div>
-
-    <section id="homeView" class="box">
-      <label>اسمك</label>
-      <input id="nameInput" placeholder="اكتب اسمك (الأدمن: saeed)" maxlength="30">
-      <button id="createRoomBtn">اعمل غرفة جديدة</button>
-
-      <div class="box">
-        <div>أو ادخل غرفة بالكود:</div>
-        <input id="joinCodeInput" placeholder="كود الغرفة" maxlength="10">
-        <button id="joinRoomBtn" class="blue">ادخل الغرفة</button>
+<main>
+  <div class="top">
+    <div><h1>لعبة سعيد 🎄</h1><div class="muted">أسئلة وضحك وإجابات سرية</div></div>
+    <span id="connPill" class="pill">جاري الاتصال...</span>
+  </div>
+  <section id="homeView" class="box">
+    <h2>ابدأ اللعب</h2>
+    <label class="muted" for="nameInput">اسمك</label>
+    <input id="nameInput" class="field" placeholder="اكتب اسمك" maxlength="30">
+    <button id="createRoomBtn">اعمل غرفة جديدة</button>
+    <div class="box">
+      <div class="muted">أو ادخل غرفة موجودة بالكود:</div>
+      <input id="joinCodeInput" class="field" placeholder="كود الغرفة (مثال: ABCD)" maxlength="10">
+      <button id="joinRoomBtn" class="blue">ادخل الغرفة</button>
+    </div>
+    <div id="homeErr" class="msg-err"></div>
+  </section>
+  <section id="roomView" class="hidden">
+    <div class="box">
+      <div class="top">
+        <div><div class="muted">كود الغرفة</div><div class="code-big" id="roomCodeText">----</div></div>
+        <div class="row">
+          <button id="copyCodeBtn" class="gray">نسخ الكود</button>
+          <button id="leaveBtn" class="orange">خروج</button>
+        </div>
       </div>
-      <div id="homeErr" class="err"></div>
-    </section>
-
-    <section id="roomView" class="hidden">
-      <div class="box">
-        <div>كود الغرفة: <strong id="roomCodeText">----</strong></div>
-        <div>حالة الإجابات: <strong id="revealStateText">مخفية</strong></div>
-        <button id="leaveBtn" class="orange">خروج</button>
-      </div>
-
-      <div id="hostBox" class="box hidden">
-        <h3>لوحة المشرف</h3>
-        <input id="questionInput" placeholder="اكتب السؤال...">
-        <button id="saveQBtn" class="blue">نشر السؤال</button>
-        <button id="revealBtn">إظهار الإجابات</button>
+      <div class="muted">حالة الإجابات: <strong id="revealStateText">مخفية</strong></div>
+      <div id="copyMsg" class="msg-ok"></div>
+    </div>
+    <div id="hostBox" class="box hidden">
+      <h3>لوحة المشرف (PIN: 1234)</h3>
+      <input id="questionInput" class="field" placeholder="اكتب السؤال هنا...">
+      <button id="saveQBtn" class="blue">نشر السؤال</button>
+      <div class="row">
+        <button id="revealBtn">إظهار للكل</button>
         <button id="hideBtn" class="gray">إخفاء الإجابات</button>
-        <div id="hostAnswers"></div>
       </div>
+      <div class="box"><h4>معاينة المشرف (مخفية عن الباقي)</h4><div id="hostAnswers"></div></div>
+    </div>
+    <div class="box">
+      <h3>السؤال الحالي</h3>
+      <div id="currentQ" class="muted">لسه مفيش سؤال منشور.</div>
+      <input id="answerInput" class="field" placeholder="اكتب إجابتك السرية...">
+      <button id="sendAnsBtn">إرسال الإجابة</button>
+      <div id="ansMsg" class="msg-ok"></div>
+    </div>
+    <div class="box"><h3>اللاعبون</h3><div id="playersBox"></div></div>
+    <div id="publicBox" class="box hidden"><h3>الإجابات الظاهرة للجميع</h3><div id="publicAnswers"></div></div>
+  </section>
+</main>
 
-      <div class="box">
-        <h3>السؤال الحالي</h3>
-        <div id="currentQ">لا يوجد سؤال بعد.</div>
-        <input id="answerInput" placeholder="اكتب إجابتك...">
-        <button id="sendAnsBtn">إرسال الإجابة</button>
-        <div id="ansMsg" class="ok"></div>
-      </div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
 
-      <div class="box">
-        <h3>اللاعبون</h3>
-        <div id="playersBox"></div>
-      </div>
+function showErr(msg) {
+  $("connPill").textContent = "خطأ اتصال";
+  $("connPill").className = "pill err";
+  $("homeErr").textContent = msg;
+}
+window.addEventListener("error", (e) => showErr("خطأ بالصفحة: " + (e.message || e.filename)));
+window.addEventListener("unhandledrejection", (e) => showErr("خطأ غير متوقع: " + (e.reason?.message || e.reason)));
 
-      <div id="publicBox" class="box hidden">
-        <h3>الإجابات الظاهرة</h3>
-        <div id="publicAnswers"></div>
-      </div>
-    </section>
-  </main>
+const firebaseConfig = {
+  apiKey: "AIzaSyA4Uz0uxkeq0ofRkVVeKB-wN0BEro7qPXU",
+  authDomain: "saeed-game-10798.firebaseapp.com",
+  projectId: "saeed-game-10798",
+  storageBucket: "saeed-game-10798.firebasestorage.app",
+  messagingSenderId: "940885545752",
+  appId: "1:940885545752:web:dbaca1305db39c68bc046d",
+  measurementId: "G-206BWF3TX3"
+};
+const HOST_PIN = "1234";
+let db = null;
 
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script>
-    const ADMIN_NAME = "saeed";
-    const HOST_PIN = "1234";
+if (!window.firebase) {
+  showErr("تعذر تحميل مكتبة Firebase من الشبكة. جرّب شبكة أخرى أو اقفل VPN/DNS.");
+} else {
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+    $("connPill").textContent = "متصل بـ Firebase";
+    $("connPill").className = "pill ok";
+  } catch (e) {
+    showErr("فشل تهيئة Firebase: " + e.message);
+  }
+}
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyA4Uz0uxkeq0ofRkVVeKB-wN0BEro7qPXU",
-      authDomain: "saeed-game-10798.firebaseapp.com",
-      projectId: "saeed-game-10798",
-      storageBucket: "saeed
+let roomCode = null, playerName = null, isHost = false, revealed = false;
+let answersCache = [], unsubs = [];
+
+const esc = (s) => String(s || "").replace(/[&<>"']/g, m => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[m]));
+const makeCode = () => {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  return Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+};
+const clearSubs = () => { unsubs.forEach(u => u()); unsubs = []; };
+const roomRef = (code) => db.collection("rooms").doc(code);
+const now = () => firebase.firestore.FieldValue.serverTimestamp();
+
+const drawAnswers = (el, list) => {
+  el.innerHTML = list.length ? list.map(a => `
+    <div class="player" style="display:block">
+      <strong>${esc(a.name || "لاعب")}</strong>
+      <div style="margin-top:4px">${esc(a.answer)}</div>
+    </div>`).join("") : `<div class="muted">لا توجد إجابات بعد.</div>`;
+};
+
+async function openRoom(code, name, host) {
+  clearSubs();
+  roomCode = code; playerName = name; isHost = host;
+  $("copyMsg").textContent = ""; $("ansMsg").textContent = "";
+  $("roomCodeText").textContent = code;
+  $("hostBox").classList.toggle("hidden", !host);
+  $("homeView").classList.add("hidden");
+  $("roomView").classList.remove("hidden");
+
+  const pid = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  await roomRef(code).collection("players").doc(pid).set({ name, isHost: host, joinedAt: now() });
+
+  unsubs.push(roomRef(code).onSnapshot((snap) => {
+    if (!snap.exists) return;
+    const d = snap.data() || {};
+    revealed = Boolean(d.revealAnswers);
+    $("revealStateText").textContent = revealed ? "ظاهرة للكل" : "مخفية";
+    $("currentQ").textContent = d.question || "لسه مفيش سؤال منشور.";
+    $("publicBox").classList.toggle("hidden", !revealed);
+    if (revealed) drawAnswers($("publicAnswers"), answersCache);
+  }));
+
+  unsubs.push(roomRef(code).collection("players").onSnapshot((snap) => {
+    $("playersBox").innerHTML = snap.docs.map(d => d.data()).map(p => `
+      <div class="player">
+        <span>${esc(p.name)}</span>
+        <span class="tag">${p.isHost ? "مشرف" : "لاعب"}</span>
+      </div>`).join("");
+  }));
+
+  unsubs.push(roomRef(code).collection("answers").orderBy("createdAt", "asc").onSnapshot((snap) => {
+    answersCache = snap.docs.map(d => d.data());
+    if (revealed) drawAnswers($("publicAnswers"), answersCache);
+    if (isHost) drawAnswers($("hostAnswers"), answersCache);
+  }));
+}
+
+$("createRoomBtn").addEventListener("click", async () => {
+  if (!db) return showErr("Firebase مش جاهز لسه.");
+  const name = $("nameInput").value.trim();
+  if (!name) return ($("homeErr").textContent = "اكتب اسمك الأول.");
+  $("homeErr").textContent = "";
+  try {
+    const code = makeCode();
+    await roomRef(code).set({ hostName: name, question: "", revealAnswers: false, createdAt: now() });
+    await openRoom(code, name, true);
+  } catch (e) {
+    $("homeErr").textContent = "تعذر إنشاء الغرفة: " + e.message;
+  }
+});
+
+$("joinRoomBtn").addEventListener("click", async () => {
+  if (!db) return showErr("Firebase مش جاهز لسه.");
+  const name = $("nameInput").value.trim();
+  const code = $("joinCodeInput").value.trim().toUpperCase();
+  if (!name || !code) return ($("homeErr").textContent = "اكتب اسمك وكود الغرفة.");
+  $("homeErr").textContent = "";
+  try {
+    const snap = await roomRef(code).get();
+    if (!snap.exists) return ($("homeErr").textContent = "الكود ده مش موجود.");
+    await openRoom(code, name, false);
+  } catch (e) {
+    $("homeErr").textContent = "تعذر الدخول: " + e.message;
+  }
+});
+
+$("copyCodeBtn").addEventListener("click", async () => {
+  if (!roomCode) return;
+  try { await navigator.clipboard.writeText(roomCode); $("copyMsg").textContent = "تم نسخ الكود."; }
+  catch { $("copyMsg").textContent = "الكود: " + roomCode; }
+});
+
+$("saveQBtn").addEventListener("click", async () => {
+  if (!isHost || !roomCode) return;
+  await roomRef(roomCode).set({ question: $("questionInput").value.trim() }, { merge: true });
+});
+
+async function toggleReveal(val) {
+  if (!isHost || !roomCode) return;
+  if (prompt("اكتب كود المشرف (1234):") !== HOST_PIN) return alert("كود المشرف غلط.");
+  await roomRef(roomCode).set({ revealAnswers: val }, { merge: true });
+}
+$("revealBtn").addEventListener("click", () => toggleReveal(true));
+$("hideBtn").addEventListener("click", () => toggleReveal(false));
+
+$("sendAnsBtn").addEventListener("click", async () => {
+  const ans = $("answerInput").value.trim();
+  if (!roomCode || !ans) return;
+  try {
+    await roomRef(roomCode).collection("answers").add({ name: playerName, answer: ans, createdAt: now() });
+    $("answerInput").value = "";
+    $("ansMsg").textContent = "تم إرسال إجابتك.";
+  } catch (e) {
+    $("ansMsg").textContent = "خطأ: " + e.message;
+  }
+});
+
+$("leaveBtn").addEventListener("click", () => {
+  clearSubs(); roomCode = null;
+  $("roomView").classList.add("hidden"); $("homeView").classList.remove("hidden");
+});
+</script>
+<!-- ===== إضافة الكريسماس: الصق الملف كله قبل </body> مباشرة ===== -->
+<style>
+  :root {
+    --bg: #071a14; --card: #0f2b21; --card2: #091f18;
+    --border: #2f5a46; --accent: #e8b44c; --accent2: #f4f1e8; --danger: #c8323c;
+  }
+  body { background: radial-gradient(circle at top, #14432f, var(--bg)) fixed; }
+  main { position: relative; margin-top: 26px; }
+  /* حبل الأنوار */
+  #xmasLights {
+    position: absolute; top: -9px; left: 14px; right: 14px;
+    display: flex; justify-content: space-between; pointer-events: none;
+  }
+  #xmasLights i {
+    width: 10px; height: 15px; border-radius: 50%;
+    background: var(--c); box-shadow: 0 0 12px var(--c);
+    animation: twinkle 1.6s ease-in-out infinite alternate;
+  }
+  #xmasLights i:nth-child(even) { animation-delay: .8s; }
+  @keyframes twinkle { from { opacity: .3; } to { opacity: 1; } }
+  .flake {
+    position: fixed; top: -20px; color: #fff; pointer-events: none;
+    z-index: 5; animation: fall linear infinite;
+  }
+  @keyframes fall { to { transform: translate(30px, 110vh) rotate(360deg); } }
+  #musicBtn {
+    position: fixed; bottom: 14px; left: 14px; z-index: 10; width: auto; margin: 0;
+    background: var(--danger); color: #fff; box-shadow: 0 4px 14px #0008;
+  }
+  body { padding-bottom: 80px; }
+  @media (prefers-reduced-motion: reduce) {
+    .flake { display: none; }
+    #xmasLights i { animation: none; }
+  }
+</style>
+
+<script>
+(() => {
+  // ---------- الأنوار والتلج ----------
+  const lights = document.createElement("div");
+  lights.id = "xmasLights";
+  const colors = ["#ff4d4d", "#ffd35c", "#4dd4ff", "#6dff8b"];
+  for (let i = 0; i < 16; i++) {
+    const bulb = document.createElement("i");
+    bulb.style.setProperty("--c", colors[i % colors.length]);
+    lights.appendChild(bulb);
+  }
+  document.querySelector("main").prepend(lights);
+
+  for (let i = 0; i < 35; i++) {
+    const f = document.createElement("span");
+    f.className = "flake";
+    f.textContent = "❄";
+    f.style.left = Math.random() * 95 + "vw";
+    f.style.fontSize = 8 + Math.random() * 14 + "px";
+    f.style.opacity = 0.3 + Math.random() * 0.6;
+    f.style.animationDuration = 7 + Math.random() * 10 + "s";
+    f.style.animationDelay = -Math.random() * 15 + "s";
+    document.body.appendChild(f);
+  }
+  document.querySelector("h1").textContent = "لعبة سعيد 🎄";
+
+  // ---------- موسيقى Jingle Bells (من غير ملفات خارجية) ----------
+  const E = 659.25, G = 783.99, C = 523.25, D = 587.33, F = 698.46;
+  // [النغمة، مدتها بالنبضات]
+  const song = [
+    [E,1],[E,1],[E,2], [E,1],[E,1],[E,2], [E,1],[G,1],[C,1.5],[D,.5], [E,4],
+    [F,1],[F,1],[F,1.5],[F,.5], [F,1],[E,1],[E,1],[E,.5],[E,.5],
+    [E,1],[D,1],[D,1],[E,1], [D,2],[G,2]
+  ];
+  const beat = 0.24;
+  let ctx = null, timer = null, playing = false;
+
+  const btn = document.createElement("button");
+  btn.id = "musicBtn";
+  btn.type = "button";
+  btn.textContent = "🔔 شغّل الموسيقى";
+  document.body.appendChild(btn);
+
+  function playLoop() {
+    let t = ctx.currentTime + 0.05;
+    for (const [freq, len] of song) {
+      const osc = ctx.createOscillator();
+      const vol = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = freq;
+      vol.gain.setValueAtTime(0.12, t);
+      vol.gain.exponentialRampToValueAtTime(0.001, t + len * beat);
+      osc.connect(vol).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + len * beat);
+      t += len * beat;
+    }
+    timer = setTimeout(playLoop, (t - ctx.currentTime + 0.5) * 1000);
+  }
+
+  function setMusic(on) {
+    if (on === playing) return;
+    playing = on;
+    if (on) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      ctx.resume();
+      playLoop();
+    } else {
+      clearTimeout(timer);
+      ctx.close();
+    }
+    btn.textContent = on ? "🔇 اقفل الموسيقى" : "🔔 شغّل الموسيقى";
+  }
+
+  btn.addEventListener("click", () => setMusic(!playing));
+
+  // المتصفح بيمنع الصوت التلقائي، فالموسيقى بتبدأ مع أول ضغطة في الصفحة
+  document.addEventListener("click", (e) => {
+    if (e.target !== btn) setMusic(true);
+  }, { once: true });
+
+  // ---------- إنشاء الغرف للأدمن saeed فقط ----------
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#createRoomBtn")) return;
+    const name = document.getElementById("nameInput").value.trim().toLowerCase();
+    if (name !== "saeed") {
+      e.stopPropagation(); // يمنع كود إنشاء الغرفة الأصلي
+      document.getElementById("homeErr").textContent =
+        "🚫 عفوًا، إنشاء الغرف للأدمن saeed فقط. تقدر تدخل غرفة موجودة بالكود.";
+      setMusic(true);
+    }
+  }, true);
+})();
+</script>
+</body>
+</html>
